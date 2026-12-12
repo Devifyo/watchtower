@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Upgrade
+
+- Run `php artisan migrate` after updating: a new migration makes
+  `job_records.uuid` unique, and job recording depends on it. Until it runs,
+  job writes fail silently on PostgreSQL and SQLite, and add duplicate rows on
+  MySQL. Apps that published Watchtower's migrations must publish them again.
+
 ### Fixed
 
 - A job is stored once even when the dispatcher and a worker record it at the

@@ -246,10 +246,14 @@ it('collapses existing duplicate rows onto the most advanced one when the unique
         ['uuid' => 'uuid-dup', 'name' => 'App\\Jobs\\SendInvoice', 'status' => 'processed', 'finished_at' => now()],
         ['uuid' => 'uuid-dup', 'name' => 'App\\Jobs\\SendInvoice', 'status' => 'processing', 'finished_at' => null],
         ['uuid' => 'uuid-other', 'name' => 'App\\Jobs\\SendInvoice', 'status' => 'processing', 'finished_at' => null],
+        // The dispatcher's late "queued" row has the higher id but got less far than the worker's.
+        ['uuid' => 'uuid-unfinished', 'name' => 'App\\Jobs\\SendInvoice', 'status' => 'released', 'finished_at' => null],
+        ['uuid' => 'uuid-unfinished', 'name' => 'App\\Jobs\\SendInvoice', 'status' => 'queued', 'finished_at' => null],
     ]);
 
     $migration->up();
 
     expect(JobRecord::where('uuid', 'uuid-dup')->pluck('status')->all())->toBe(['processed'])
+        ->and(JobRecord::where('uuid', 'uuid-unfinished')->pluck('status')->all())->toBe(['released'])
         ->and(JobRecord::where('uuid', 'uuid-other')->count())->toBe(1);
 });

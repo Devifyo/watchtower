@@ -24,10 +24,12 @@ return new class extends Migration
         // Concurrent writers could store a job twice: keep the row that got furthest.
         $duplicates = (clone $records)->whereNotNull('uuid')->groupBy('uuid')->havingRaw('count(*) > 1')->pluck('uuid');
 
+        $rank = ['failed' => 3, 'processed' => 3, 'released' => 2, 'processing' => 1, 'queued' => 0];
+
         foreach ($duplicates->chunk(500) as $uuids) {
-            $keep = (clone $records)->whereIn('uuid', $uuids)->get(['id', 'uuid', 'finished_at'])
+            $keep = (clone $records)->whereIn('uuid', $uuids)->get(['id', 'uuid', 'status'])
                 ->groupBy('uuid')
-                ->map(fn ($rows) => $rows->sortByDesc(fn ($row) => [$row->finished_at !== null, $row->id])->first()->id);
+                ->map(fn ($rows) => $rows->sortByDesc(fn ($row) => [$rank[$row->status] ?? -1, $row->id])->first()->id);
 
             (clone $records)->whereIn('uuid', $uuids)->whereNotIn('id', $keep->values())->delete();
         }
