@@ -261,3 +261,13 @@ Contributions are welcome! Please open an issue to discuss substantial changes f
 ## 📄 License
 
 Watchtower is open-source software licensed under the [MIT license](LICENSE).
+
+
+---
+
+## 👋 About the author
+
+Watchtower is built and maintained by [Devifyo](https://devifyo.com/projects/watchtower).
+
+Need help with Laravel, queues, monitoring or a full-stack build?
+[Hire me on Upwork](https://www.upwork.com/freelancers/~01a709dfce68b98c09)
